@@ -169,7 +169,7 @@ objects:
                     app.kubernetes.io/part-of: rhobs
                 topologyKey: kubernetes.io/hostname
         containers:
-        - image: quay.io/redhat-services-prod/openshift/rhobs-synthetics-api:${IMAGE_TAG}
+        - image: ${REGISTRY_IMG}:${IMAGE_TAG}
           imagePullPolicy: IfNotPresent
           name: synthetics-api
           env:
@@ -230,6 +230,9 @@ objects:
       path: /metrics
       interval: 30s
 parameters:
+- name: REGISTRY_IMG
+  value: quay.io/redhat-services-prod/openshift/rhobs-synthetics-api
+  required: true
 - name: IMAGE_TAG
   value: latest
 - name: NAMESPACE
