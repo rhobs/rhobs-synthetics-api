@@ -1,7 +1,7 @@
 # Use the official Golang image to create a build artifact.
 # This is a multi-stage build, so we'll use a temporary image for the build process.
 # When bumping the tag, also update the value in the .ci-operator.yaml file.
-FROM quay.io/redhat-services-prod/openshift/boilerplate:image-v8.4.1 AS builder
+FROM quay.io/redhat-services-prod/openshift/boilerplate:image-v8.4.1@sha256:6543e56dab002c0e9caaf2bee33dfad61a766d62ae59c1e954e82a6bc9d5c88c AS builder
 
 # Set the Current Working Directory inside the container
 WORKDIR /app
@@ -20,7 +20,7 @@ RUN make build
 
 # Start a new, fresh image to reduce the final image size.
 # ubi-minimal is a lightweight image from Red Hat.
-FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:969c614c9128a36df6652a1b2a4e8cd20f3bb8ee0e95b4a2942389d374e82d74
 
 # Create a non-root user with home directory
 RUN groupadd -g 1001 rhobs && \

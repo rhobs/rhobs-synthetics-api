@@ -1,5 +1,5 @@
 # Retain the repository's Go toolchain for application compilation.
-FROM quay.io/redhat-services-prod/openshift/boilerplate:image-v8.4.1 AS builder
+FROM quay.io/redhat-services-prod/openshift/boilerplate:image-v8.4.1@sha256:6543e56dab002c0e9caaf2bee33dfad61a766d62ae59c1e954e82a6bc9d5c88c AS builder
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
