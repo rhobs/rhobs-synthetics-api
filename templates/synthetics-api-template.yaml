@@ -169,7 +169,7 @@ objects:
                     app.kubernetes.io/part-of: rhobs
                 topologyKey: kubernetes.io/hostname
         containers:
-        - image: ${REGISTRY_IMG}:${IMAGE_TAG}
+        - image: ${REGISTRY_IMG}:${IMAGE_TAG}${RUNTIME_IMAGE_TAG_SUFFIX}
           imagePullPolicy: IfNotPresent
           name: synthetics-api
           env:
@@ -235,6 +235,11 @@ parameters:
   required: true
 - name: IMAGE_TAG
   value: latest
+- name: RUNTIME_IMAGE_TAG_SUFFIX
+  displayName: Runtime Image Tag Suffix
+  description: Optional suffix appended to the API container image tag
+  value: ""
+  required: false
 - name: NAMESPACE
   value: rhobs
 - name: REPLICA_COUNT

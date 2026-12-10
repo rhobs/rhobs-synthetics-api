@@ -248,6 +248,72 @@ func TestSyntheticsAPITemplateStructure(t *testing.T) {
 	}
 }
 
+// The API image tag may be suffixed through an optional parameter. The default
+// has to stay empty so that rendering without it is unchanged.
+func TestRuntimeImageTagSuffixParameter(t *testing.T) {
+	content, err := os.ReadFile("synthetics-api-template.yaml")
+	if err != nil {
+		t.Fatalf("Failed to read synthetics-api-template.yaml: %v", err)
+	}
+
+	var template struct {
+		Parameters []map[string]interface{} `yaml:"parameters"`
+		Objects    []struct {
+			Kind string `yaml:"kind"`
+			Spec struct {
+				Template struct {
+					Spec struct {
+						Containers []struct {
+							Name  string `yaml:"name"`
+							Image string `yaml:"image"`
+						} `yaml:"containers"`
+					} `yaml:"spec"`
+				} `yaml:"template"`
+			} `yaml:"spec"`
+		} `yaml:"objects"`
+	}
+	if err := yaml.Unmarshal(content, &template); err != nil {
+		t.Fatalf("Template is not valid YAML: %v", err)
+	}
+
+	var param map[string]interface{}
+	for _, p := range template.Parameters {
+		if name, _ := p["name"].(string); name == "RUNTIME_IMAGE_TAG_SUFFIX" {
+			param = p
+			break
+		}
+	}
+	if param == nil {
+		t.Fatal("RUNTIME_IMAGE_TAG_SUFFIX parameter should be present in template")
+	}
+	if value, ok := param["value"].(string); !ok || value != "" {
+		t.Errorf("RUNTIME_IMAGE_TAG_SUFFIX value = %v, want an empty default", param["value"])
+	}
+	if required, ok := param["required"].(bool); ok && required {
+		t.Error("RUNTIME_IMAGE_TAG_SUFFIX should be optional")
+	}
+
+	const wantImage = "${REGISTRY_IMG}:${IMAGE_TAG}${RUNTIME_IMAGE_TAG_SUFFIX}"
+	found := false
+	for _, object := range template.Objects {
+		if object.Kind != "Deployment" {
+			continue
+		}
+		for _, container := range object.Spec.Template.Spec.Containers {
+			if container.Name != "synthetics-api" {
+				continue
+			}
+			found = true
+			if container.Image != wantImage {
+				t.Errorf("synthetics-api image = %q, want %q", container.Image, wantImage)
+			}
+		}
+	}
+	if !found {
+		t.Error("Deployment should have a synthetics-api container")
+	}
+}
+
 func TestSyntheticsAPITemplateHAConfiguration(t *testing.T) {
 	content, err := os.ReadFile("synthetics-api-template.yaml")
 	if err != nil {
