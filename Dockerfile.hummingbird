@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 go build -o /out/entrypoint ./build/hummingbird-entrypoint && 
     mkdir -p /out/home/data && \
     chmod 0775 /out/home /out/home/data
 
-FROM registry.access.redhat.com/hi/core-runtime:2.43-openssl-fips@sha256:f4964787e19f73ff4a11adc86132b2ada7b47d91cd2cf494fb55dded4c513af9 AS runner
+FROM registry.access.redhat.com/hi/core-runtime:2.43-openssl-fips@sha256:9df4ea446bca838eee1e6404ecac12c1824c0a2f1945aaf6f5b720f2188339b0 AS runner
 ENV HOME=/home/rhobs
 WORKDIR /home/rhobs
 # App-owned writable directories support the default UID and OpenShift group 0.
